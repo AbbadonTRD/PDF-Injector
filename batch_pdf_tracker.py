@@ -13,23 +13,23 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
     pdf_files = glob.glob(os.path.join(folder_path, "*.pdf"))
     
     if not pdf_files:
-        print(f"❌ No PDF files found in: {folder_path}")
+        print(f"No PDF files found in: {folder_path}")
         return
     
-    print(f"🔍 Found {len(pdf_files)} PDF files")
-    print(f"📁 Folder: {os.path.abspath(folder_path)}")
-    print(f"🌐 Server: {server_url}")
-    print(f"⚙️  Method: {method}")
+    print(f"Found {len(pdf_files)} PDF files")
+    print(f"Folder: {os.path.abspath(folder_path)}")
+    print(f"Server: {server_url}")
+    print(f" Method: {method}")
     print("=" * 60)
     
     processed = 0
     
     for pdf_file in pdf_files:
         if "_tracked" in pdf_file:  # Skip already processed files
-            print(f"⏭️  Skipping (already processed): {os.path.basename(pdf_file)}")
+            print(f"⏭ Skipping (already processed): {os.path.basename(pdf_file)}")
             continue
             
-        print(f"🔄 Processing: {os.path.basename(pdf_file)}")
+        print(f"Processing: {os.path.basename(pdf_file)}")
         
         try:
             if method == "html":
@@ -37,7 +37,7 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
                 from pdf_to_html_tracker import pdf_to_tracked_html
                 result = pdf_to_tracked_html(pdf_file, server_url)
                 if result:
-                    print(f"✅ Created HTML: {os.path.basename(result)}")
+                    print(f"Created HTML: {os.path.basename(result)}")
             
             elif method == "wrapper":
                 # Create HTML wrapper
@@ -61,15 +61,15 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
     <img src="{server_url}/logger.png?pdf={os.path.basename(pdf_file)}" class="tracker" alt="">
     
     <div class="header">
-        <strong>📄 {os.path.basename(pdf_file)}</strong> | 
-        <span style="color: #666;">🎯 This document is being tracked</span>
+        <strong>{os.path.basename(pdf_file)}</strong> | 
+        <span style="color: #666;">This document is being tracked</span>
     </div>
     
     <!-- PDF EMBED -->
     <embed src="{os.path.basename(pdf_file)}" type="application/pdf" class="viewer">
     
     <script>
-        console.log('📊 PDF Wrapper Tracking Active');
+        console.log('PDF Wrapper Tracking Active');
         
         // Additional tracking methods
         fetch('{server_url}/logger.png?method=wrapper&pdf={os.path.basename(pdf_file)}').catch(() => {{}});
@@ -84,7 +84,7 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
     </script>
 </body>
 </html>''')
-                print(f"✅ Created wrapper: {os.path.basename(wrapper_file)}")
+                print(f"Created wrapper: {os.path.basename(wrapper_file)}")
                 
             elif method == "both":
                 # Create both HTML and wrapper
@@ -100,26 +100,26 @@ body{{margin:0;font-family:Arial,sans-serif;}}
 .viewer{{width:100%;height:calc(100vh - 60px);border:none;}}
 </style></head><body>
 <img src="{server_url}/logger.png?pdf={os.path.basename(pdf_file)}" style="display:none;" alt="">
-<div class="header"><strong>{os.path.basename(pdf_file)}</strong> | <span style="color:#666;">🎯 Tracked</span></div>
+<div class="header"><strong>{os.path.basename(pdf_file)}</strong> | <span style="color:#666;">Tracked</span></div>
 <embed src="{os.path.basename(pdf_file)}" type="application/pdf" class="viewer">
 <script>fetch('{server_url}/logger.png?method=wrapper&pdf={os.path.basename(pdf_file)}').catch(()=>{{}});</script>
 </body></html>''')
                 
                 if html_result:
-                    print(f"✅ Created HTML: {os.path.basename(html_result)}")
-                print(f"✅ Created wrapper: {os.path.basename(wrapper_file)}")
+                    print(f"Created HTML: {os.path.basename(html_result)}")
+                print(f"Created wrapper: {os.path.basename(wrapper_file)}")
                 
             processed += 1
             
         except Exception as e:
-            print(f"❌ Error processing {pdf_file}: {e}")
+            print(f"Error processing {pdf_file}: {e}")
             continue
     
     print("=" * 60)
-    print(f"✅ Batch processing complete!")
-    print(f"📊 Processed: {processed}/{len(pdf_files)} files")
-    print(f"🎯 All files now have tracking capabilities")
-    print(f"\n📋 Next steps:")
+    print(f"Batch processing complete!")
+    print(f"Processed: {processed}/{len(pdf_files)} files")
+    print(f"All files now have tracking capabilities")
+    print(f"\nNext steps:")
     print(f"1. Make sure tracker server is running: py tracker.py")
     print(f"2. Share the HTML files instead of original PDFs")
     print(f"3. Monitor logs.txt for tracking data")
@@ -135,7 +135,7 @@ def main():
     
     # Validate folder
     if not os.path.exists(args.folder):
-        print(f"❌ Folder not found: {args.folder}")
+        print(f"Folder not found: {args.folder}")
         return
     
     # Process PDFs

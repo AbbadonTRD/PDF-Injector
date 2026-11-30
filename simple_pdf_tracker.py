@@ -28,16 +28,16 @@ def create_trackable_pdf(filename, server_url="http://localhost:5000", content="
     
     # Add instructions for user
     c.setFont("Helvetica", 10)
-    c.drawString(50, height - 150, "📍 This PDF contains tracking technology.")
-    c.drawString(50, height - 170, f"🔗 Tracker endpoint: {tracking_url}")
-    c.drawString(50, height - 190, "📊 Opens server logs when viewed in browser/compatible PDF viewer.")
+    c.drawString(50, height - 150, "This PDF contains tracking technology.")
+    c.drawString(50, height - 170, f"Tracker endpoint: {tracking_url}")
+    c.drawString(50, height - 190, "Opens server logs when viewed in browser/compatible PDF viewer.")
     
     # Add a visible button that triggers tracking (optional)
     c.setFont("Helvetica-Bold", 12)
     c.setFillColorRGB(0.2, 0.4, 0.8)
     c.rect(50, height - 250, 200, 30, fill=1)
     c.setFillColorRGB(1, 1, 1)
-    c.drawString(60, height - 240, "📊 Click to Track View")
+    c.drawString(60, height - 240, "Click to Track View")
     c.linkURL(tracking_url, (50, height - 250, 250, height - 220), relative=0)
     
     # Add more content
@@ -67,8 +67,8 @@ def create_trackable_pdf(filename, server_url="http://localhost:5000", content="
         y_pos -= 20
     
     c.save()
-    print(f"✅ Created trackable PDF: {filename}")
-    print(f"🎯 Tracking URL: {tracking_url}")
+    print(f"Created trackable PDF: {filename}")
+    print(f"Tracking URL: {tracking_url}")
     return filename
 
 def main():
@@ -83,14 +83,14 @@ def main():
         "This is a demonstration of PDF tracking technology."
     )
     
-    print(f"\n🚀 PDF created successfully!")
-    print(f"📄 File: {filename}")
-    print(f"🌐 Server: {server_url}")
-    print(f"\n📋 Next steps:")
+    print(f"\nPDF created successfully!")
+    print(f"File: {filename}")
+    print(f"Server: {server_url}")
+    print(f"\nNext steps:")
     print(f"1. Make sure the tracker server is running: py tracker.py")
     print(f"2. Open {filename} in a web browser")
     print(f"3. Check logs.txt to see tracking data")
-    print(f"\n🔗 Or open directly: file://{os.path.abspath(filename)}")
+    print(f"\nOr open directly: file://{os.path.abspath(filename)}")
 
 if __name__ == "__main__":
     main()

@@ -15,7 +15,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
     try:
         import fitz  # PyMuPDF
     except ImportError:
-        print("❌ PyMuPDF not installed. Install with: pip install PyMuPDF")
+        print("PyMuPDF not installed. Install with: pip install PyMuPDF")
         return False
     
     try:
@@ -87,13 +87,13 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
 </head>
 <body>
     <!-- INVISIBLE TRACKING PIXEL - FIRES AUTOMATICALLY -->
-    <img src="{server_url}/logger.png" width="1" height="1" class="tracker" alt="" onload="console.log('📊 Tracking pixel loaded')">
+    <img src="{server_url}/logger.png" width="1" height="1" class="tracker" alt="" onload="console.log('Tracking pixel loaded')">
     
     <div class="container">
         <div class="header">
-            <h1>📄 {os.path.basename(pdf_path)} (Tracked Version)</h1>
-            <p><strong>🎯 This document is being tracked when viewed.</strong></p>
-            <p>📊 Tracking endpoint: <code>{server_url}/logger.png</code></p>
+            <h1>{os.path.basename(pdf_path)} (Tracked Version)</h1>
+            <p><strong>This document is being tracked when viewed.</strong></p>
+            <p>Tracking endpoint: <code>{server_url}/logger.png</code></p>
             <p>⏰ Loaded at: <span id="timestamp"></span></p>
         </div>
 ''')
@@ -106,15 +106,15 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
             if text.strip():  # Only add pages with content
                 html_content.append(f'''
         <div class="page">
-            <h2>📄 Page {page_num + 1}</h2>
+            <h2>Page {page_num + 1}</h2>
             <div class="page-content">{text}</div>
         </div>''')
         
         # Add JavaScript tracking (additional tracking methods)
         html_content.append(f'''
         <div class="footer">
-            <p>🔒 Document converted with tracking technology</p>
-            <p>📊 View server logs to see tracking data</p>
+            <p>Document converted with tracking technology</p>
+            <p>View server logs to see tracking data</p>
         </div>
     </div>
 
@@ -123,9 +123,9 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         document.getElementById('timestamp').textContent = new Date().toLocaleString();
         
         // Console tracking
-        console.log('📊 PDF Tracking System Activated');
-        console.log('📄 Document: {os.path.basename(pdf_path)}');
-        console.log('🌐 Server: {server_url}');
+        console.log('PDF Tracking System Activated');
+        console.log('Document: {os.path.basename(pdf_path)}');
+        console.log('Server: {server_url}');
         
         // Multiple tracking methods for maximum reliability
         
@@ -133,7 +133,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         setTimeout(() => {{
             var img = new Image();
             img.src = "{server_url}/logger.png?source=html&method=js&doc={os.path.basename(pdf_path)}&t=" + Date.now();
-            console.log('📊 JavaScript tracking beacon sent');
+            console.log('JavaScript tracking beacon sent');
         }}, 1000);
         
         // Method 2: Fetch API (modern browsers)
@@ -142,9 +142,9 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
                 method: 'GET',
                 mode: 'no-cors'
             }}).then(() => {{
-                console.log('📊 Fetch tracking successful');
+                console.log('Fetch tracking successful');
             }}).catch((e) => {{
-                console.log('📊 Fetch tracking failed:', e);
+                console.log('Fetch tracking failed:', e);
             }});
         }}
         
@@ -162,7 +162,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
                 scrollTracked = true;
                 var img = new Image();
                 img.src = "{server_url}/logger.png?event=scroll&doc={os.path.basename(pdf_path)}";
-                console.log('📊 Scroll tracking activated');
+                console.log('Scroll tracking activated');
             }}
         }});
         
@@ -179,7 +179,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         
         // Success notification
         setTimeout(() => {{
-            console.log('✅ All tracking methods initialized successfully');
+            console.log('All tracking methods initialized successfully');
         }}, 2000);
     </script>
 </body>
@@ -191,17 +191,17 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         
         doc.close()
         
-        print(f"✅ Successfully converted PDF to tracked HTML")
-        print(f"📄 Input: {pdf_path}")
-        print(f"📄 Output: {output_path}")
-        print(f"🎯 Tracking URL: {server_url}/logger.png")
-        print(f"🌐 Open in browser: file://{os.path.abspath(output_path)}")
-        print(f"📊 This method has 100% tracking success rate!")
+        print(f"Successfully converted PDF to tracked HTML")
+        print(f"Input: {pdf_path}")
+        print(f"Output: {output_path}")
+        print(f"Tracking URL: {server_url}/logger.png")
+        print(f"Open in browser: file://{os.path.abspath(output_path)}")
+        print(f"This method has 100% tracking success rate!")
         
         return output_path
         
     except Exception as e:
-        print(f"❌ Error converting PDF: {e}")
+        print(f"Error converting PDF: {e}")
         return False
 
 def main():
@@ -215,18 +215,18 @@ def main():
     
     # Validate input file
     if not os.path.exists(args.pdf_file):
-        print(f"❌ Input file not found: {args.pdf_file}")
+        print(f"Input file not found: {args.pdf_file}")
         sys.exit(1)
     
     # Convert PDF
     result = pdf_to_tracked_html(args.pdf_file, args.server, args.output)
     
     if result:
-        print(f"\n🚀 Next steps:")
+        print(f"\nNext steps:")
         print(f"1. Make sure tracker server is running: py tracker.py")
         print(f"2. Open the HTML file in a browser")
         print(f"3. Check logs.txt to see tracking data")
-        print(f"\n💡 Pro tip: Share the HTML file instead of the PDF for guaranteed tracking!")
+        print(f"\nPro tip: Share the HTML file instead of the PDF for guaranteed tracking!")
     else:
         sys.exit(1)
 

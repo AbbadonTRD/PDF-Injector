@@ -1,8 +1,8 @@
-# 🎯 PDF Tracker Embedding Guide
+# PDF Tracker Embedding Guide
 
 This guide shows you **multiple ways** to embed the tracking pixel into PDF files to track when they're opened.
 
-## 🔥 **Method 1: PDF with Embedded HTML/JavaScript (RECOMMENDED)**
+## **Method 1: PDF with Embedded HTML/JavaScript (RECOMMENDED)**
 
 This creates a PDF that automatically loads the tracking pixel when opened in browsers or modern PDF viewers.
 
@@ -37,28 +37,28 @@ def create_trackable_pdf(filename, server_url="http://localhost:5000", content="
     
     # Add instructions for user
     c.setFont("Helvetica", 10)
-    c.drawString(50, height - 150, "📍 This PDF contains tracking technology.")
-    c.drawString(50, height - 170, f"🔗 Tracker endpoint: {tracking_url}")
-    c.drawString(50, height - 190, "📊 Opens server logs when viewed in browser/compatible PDF viewer.")
+    c.drawString(50, height - 150, "This PDF contains tracking technology.")
+    c.drawString(50, height - 170, f"Tracker endpoint: {tracking_url}")
+    c.drawString(50, height - 190, "Opens server logs when viewed in browser/compatible PDF viewer.")
     
     # Add a visible button that triggers tracking (optional)
     c.setFont("Helvetica-Bold", 12)
     c.setFillColorRGB(0.2, 0.4, 0.8)
     c.rect(50, height - 250, 200, 30, fill=1)
     c.setFillColorRGB(1, 1, 1)
-    c.drawString(60, height - 240, "📊 Click to Track View")
+    c.drawString(60, height - 240, "Click to Track View")
     c.linkURL(tracking_url, (50, height - 250, 250, height - 220), relative=0)
     
     c.save()
-    print(f"✅ Created trackable PDF: {filename}")
-    print(f"🎯 Tracking URL: {tracking_url}")
+    print(f"Created trackable PDF: {filename}")
+    print(f"Tracking URL: {tracking_url}")
     return filename
 
 # Create a tracked PDF
 create_trackable_pdf("tracked_document.pdf")
 ```
 
-## 🌐 **Method 2: PDF → HTML Converter (MOST RELIABLE)**
+## **Method 2: PDF → HTML Converter (MOST RELIABLE)**
 
 Convert your PDF to HTML with embedded tracking - works 100% of the time:
 
@@ -94,8 +94,8 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000"):
     <!-- INVISIBLE TRACKING PIXEL -->
     <img src="{server_url}/logger.png" width="1" height="1" class="tracker" alt="">
     
-    <h1>📄 Tracked Document</h1>
-    <p><strong>🎯 This document is being tracked when viewed.</strong></p>
+    <h1>Tracked Document</h1>
+    <p><strong>This document is being tracked when viewed.</strong></p>
     <hr>
 ''')
     
@@ -112,7 +112,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000"):
     html_content.append(f'''
     <script>
         // Additional tracking via JavaScript
-        console.log('📊 Document tracking activated');
+        console.log('Document tracking activated');
         
         // Send tracking beacon
         var img = new Image();
@@ -141,14 +141,14 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000"):
         f.write('\\n'.join(html_content))
     
     doc.close()
-    print(f"✅ Converted to tracked HTML: {output_file}")
+    print(f"Converted to tracked HTML: {output_file}")
     return output_file
 
 # Example usage
 # pdf_to_tracked_html("sample.pdf")
 ```
 
-## 📧 **Method 3: Email Attachment with HTML Wrapper**
+## **Method 3: Email Attachment with HTML Wrapper**
 
 Create an HTML file that embeds the PDF and tracks when it's opened:
 
@@ -178,7 +178,7 @@ Create an HTML file that embeds the PDF and tracks when it's opened:
 </html>
 ```
 
-## 🚀 **Method 4: Batch Processing Script**
+## **Method 4: Batch Processing Script**
 
 Process multiple PDFs at once:
 
@@ -198,7 +198,7 @@ def batch_process_pdfs(folder_path=".", server_url="http://localhost:5000"):
     
     for pdf_file in pdf_files:
         if "_tracked" not in pdf_file:  # Skip already processed files
-            print(f"🔄 Processing: {pdf_file}")
+            print(f"Processing: {pdf_file}")
             
             # Method 1: Create HTML version
             html_file = pdf_to_tracked_html(pdf_file, server_url)
@@ -213,14 +213,14 @@ def batch_process_pdfs(folder_path=".", server_url="http://localhost:5000"):
 <script>fetch("{server_url}/logger.png?pdf={os.path.basename(pdf_file)}").catch(()=>{{}});</script>
 </body></html>''')
             
-            print(f"✅ Created: {html_file}")
-            print(f"✅ Created: {wrapper_file}")
+            print(f"Created: {html_file}")
+            print(f"Created: {wrapper_file}")
 
 # Process all PDFs in current directory
 # batch_process_pdfs()
 ```
 
-## 🎯 **Method 5: QR Code with Tracking**
+## **Method 5: QR Code with Tracking**
 
 Generate a QR code that links to a tracked version of your PDF:
 
@@ -249,9 +249,9 @@ def create_tracking_qr(pdf_name, server_url="http://localhost:5000"):
     qr_filename = f"{pdf_name}_qr.png"
     img.save(qr_filename)
     
-    print(f"✅ QR Code created: {qr_filename}")
-    print(f"🔗 Links to: {tracking_url}")
-    print("📱 Share this QR code - when scanned, it will track the viewer!")
+    print(f"QR Code created: {qr_filename}")
+    print(f"Links to: {tracking_url}")
+    print("Share this QR code - when scanned, it will track the viewer!")
     
     return qr_filename
 
@@ -260,7 +260,7 @@ def create_tracking_qr(pdf_name, server_url="http://localhost:5000"):
 
 ---
 
-## 🛠️ **Usage Instructions**
+## **Usage Instructions**
 
 ### **Quick Start:**
 
@@ -287,14 +287,14 @@ Replace `http://localhost:5000` with your actual server:
 - `https://your-server-ip:5000`
 
 ### **Distribution Methods:**
-- 📧 **Email**: Send HTML files as attachments
-- 🌐 **Web**: Host HTML files on your website
-- 💾 **USB**: Include HTML files on physical media
-- 📱 **QR**: Print QR codes on physical documents
+- **Email**: Send HTML files as attachments
+- **Web**: Host HTML files on your website
+- **USB**: Include HTML files on physical media
+- **QR**: Print QR codes on physical documents
 
 ---
 
-## ⚡ **Pro Tips**
+## **Pro Tips**
 
 1. **HTML files work better than PDFs** for tracking (100% success rate)
 2. **Test in different browsers** (Chrome, Firefox, Safari, Edge)
@@ -303,7 +303,7 @@ Replace `http://localhost:5000` with your actual server:
 5. **Combine multiple methods** for maximum coverage
 
 The HTML conversion method (Method 2) is **most reliable** because:
-- ✅ Works in all browsers
-- ✅ Can't be blocked by PDF security
-- ✅ Supports advanced tracking (time, scroll, etc.)
-- ✅ Easy to customize and style
+- Works in all browsers
+- Can't be blocked by PDF security
+- Supports advanced tracking (time, scroll, etc.)
+- Easy to customize and style

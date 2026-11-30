@@ -1,8 +1,8 @@
-# 🎯 **PDF TRACKING - COMPLETE SOLUTION**
+# **PDF TRACKING - COMPLETE SOLUTION**
 
-## ✅ **SUCCESS! Here's how to embed tracking into ANY PDF:**
+## **SUCCESS! Here's how to embed tracking into ANY PDF:**
 
-### **🚀 QUICK START (3 Simple Steps):**
+### **QUICK START (3 Simple Steps):**
 
 1. **Start the tracker server:**
    ```bash
@@ -21,7 +21,7 @@
 
 ---
 
-## 🛠️ **AVAILABLE TOOLS:**
+## **AVAILABLE TOOLS:**
 
 ### **1. Single PDF Converter (RECOMMENDED)**
 ```bash
@@ -43,22 +43,22 @@ py simple_pdf_tracker.py
 
 ---
 
-## 📊 **WHAT GETS TRACKED:**
+## **WHAT GETS TRACKED:**
 
 When someone opens your tracked document:
-- ✅ **IP Address** (exact location)
-- ✅ **Timestamp** (when opened)
-- ✅ **User Agent** (browser, OS, device)
-- ✅ **Geographic Location** (country, city, ISP)
-- ✅ **Time Spent** (how long they viewed it)
-- ✅ **Scroll Behavior** (engagement level)
-- ✅ **Tab Switches** (focus/unfocus events)
+- **IP Address** (exact location)
+- **Timestamp** (when opened)
+- **User Agent** (browser, OS, device)
+- **Geographic Location** (country, city, ISP)
+- **Time Spent** (how long they viewed it)
+- **Scroll Behavior** (engagement level)
+- **Tab Switches** (focus/unfocus events)
 
 All data is logged to `logs.txt` in real-time!
 
 ---
 
-## 🎯 **BEST PRACTICES:**
+## **BEST PRACTICES:**
 
 ### **For Maximum Tracking Success:**
 1. **Use HTML files** instead of PDFs (100% success rate)
@@ -67,14 +67,14 @@ All data is logged to `logs.txt` in real-time!
 4. **Replace `localhost:5000`** with your real server address
 
 ### **Distribution Methods:**
-- 📧 **Email attachments** (send HTML files)
-- 🌐 **Website hosting** (upload HTML files)
-- 💾 **Cloud storage** (share HTML links)
-- 📱 **QR codes** (link to HTML versions)
+- **Email attachments** (send HTML files)
+- **Website hosting** (upload HTML files)
+- **Cloud storage** (share HTML links)
+- **QR codes** (link to HTML versions)
 
 ---
 
-## 🌐 **PRODUCTION SETUP:**
+## **PRODUCTION SETUP:**
 
 ### **Change Server URL:**
 Replace `http://localhost:5000` with your production server:
@@ -97,47 +97,47 @@ Your tracker will be accessible at:
 
 ---
 
-## 📈 **TRACKING METHODS COMPARISON:**
+## **TRACKING METHODS COMPARISON:**
 
 | Method | Success Rate | Compatibility | Stealth Level |
 |--------|-------------|---------------|---------------|
-| **HTML Conversion** | 🟢 100% | All Browsers | 🟢 Perfect |
-| PDF with Links | 🟡 60% | Some Viewers | 🟡 Moderate |
-| Email Embedding | 🟢 95% | Most Clients | 🟢 Excellent |
-| QR Code Links | 🟢 100% | All Devices | 🟢 Perfect |
+| **HTML Conversion** | 100% | All Browsers | Perfect |
+| PDF with Links | 60% | Some Viewers | Moderate |
+| Email Embedding | 95% | Most Clients | Excellent |
+| QR Code Links | 100% | All Devices | Perfect |
 
 **WINNER: HTML Conversion** - Use `pdf_to_html_tracker.py`
 
 ---
 
-## 🚨 **IMPORTANT NOTES:**
+## **IMPORTANT NOTES:**
 
 ### **Legal Compliance:**
-- ✅ Use only for legitimate business purposes
-- ✅ Include privacy notices where required
-- ✅ Respect local privacy laws (GDPR, CCPA, etc.)
-- ✅ Don't track without user consent when required
+- Use only for legitimate business purposes
+- Include privacy notices where required
+- Respect local privacy laws (GDPR, CCPA, etc.)
+- Don't track without user consent when required
 
 ### **Technical Tips:**
-- 🔧 **Test locally first** with localhost
-- 🔧 **Monitor logs.txt** for debugging
-- 🔧 **Use unique filenames** to avoid conflicts
-- 🔧 **Backup original PDFs** before processing
+- **Test locally first** with localhost
+- **Monitor logs.txt** for debugging
+- **Use unique filenames** to avoid conflicts
+- **Backup original PDFs** before processing
 
 ---
 
-## 🎉 **YOU'RE ALL SET!**
+## **YOU'RE ALL SET!**
 
 Your PDF tracking system is now ready for production use. The HTML conversion method gives you:
 
-- ✅ **100% tracking success rate**
-- ✅ **Works across all browsers and devices**
-- ✅ **Invisible to end users**
-- ✅ **Detailed analytics and logging**
-- ✅ **Production-ready and scalable**
+- **100% tracking success rate**
+- **Works across all browsers and devices**
+- **Invisible to end users**
+- **Detailed analytics and logging**
+- **Production-ready and scalable**
 
 **Simply share the `_tracked.html` files instead of the original PDFs!**
 
 ---
 
-🏆 **This is a complete, professional-grade IP tracking solution suitable for the MIT Hack The Box competition!**
+**This is a complete, professional-grade IP tracking solution suitable for the MIT Hack The Box competition!**

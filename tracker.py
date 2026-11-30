@@ -126,7 +126,7 @@ def pixel_logger():
         user_agent = request.headers.get('User-Agent', 'Unknown')
         
         # Console output for monitoring
-        print(f"\n🎯 TRACKING REQUEST RECEIVED")
+        print(f"\nTRACKING REQUEST RECEIVED")
         print(f"   IP: {client_ip}")
         print(f"   User-Agent: {user_agent}")
         print(f"   Timestamp: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
@@ -214,12 +214,12 @@ def initialize_log_file():
             logger.error(f"Failed to create logs.txt: {str(e)}")
 
 if __name__ == '__main__':
-    print("🚀 Starting IP Tracker Server...")
-    print("📍 Geo-location API: ip-api.com")
-    print("📝 Logs will be saved to: logs.txt")
-    print("🔗 Pixel endpoint: http://0.0.0.0:5000/logger.png")
-    print("📊 Stats endpoint: http://0.0.0.0:5000/stats")
-    print("💚 Health check: http://0.0.0.0:5000/health")
+    print("Starting IP Tracker Server...")
+    print("Geo-location API: ip-api.com")
+    print("Logs will be saved to: logs.txt")
+    print("Pixel endpoint: http://0.0.0.0:5000/logger.png")
+    print("Stats endpoint: http://0.0.0.0:5000/stats")
+    print("Health check: http://0.0.0.0:5000/health")
     print("="*60)
     
     # Initialize log file
