@@ -9,6 +9,18 @@ My solution to a Hack The Box challenge about document tracking: can you tell wh
 
 <br>
 
+## In plain terms
+
+It is a read receipt for a document, like the "Seen" tick on a message, but for a PDF you send someone.
+
+Normally, once you send a PDF, you have no idea whether the other person opened it. This hides a tiny invisible marker inside the file, a 1x1 transparent dot. When the document is opened, the reader's device quietly pings a small server you run, and that ping tells you when it was opened, roughly where from (city and country, worked out from the internet address), and on what kind of device and browser.
+
+You run the server, drop a PDF in to make a tracked copy, send that copy instead of the original, and watch the dashboard. Each time someone opens it, a new row appears.
+
+A couple of honest notes. The location is approximate, a city rather than a street, because it comes from the internet connection and not from GPS. And this was built for a Hack The Box challenge, so it is a tool for learning how document tracking works, not for tracking people without their knowledge.
+
+<br>
+
 ## The dashboard
 
 The server comes with a live dashboard. Every time a tracked document is opened it appears here, with the time, approximate location, device and browser.
