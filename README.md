@@ -38,6 +38,35 @@ python pdf_to_html_tracker.py report.pdf       # invisible (IP only)
 
 <br>
 
+## The consent trick
+
+Precise mode cannot skip the browser's permission prompt, and neither can a real attacker. So attackers do not attack the prompt. They attack the person in front of it. The prompt is the same one every site uses. Only the story wrapped around it changes.
+
+It usually looks like this. You open a page, and before the real prompt appears, the page shows its own friendly message:
+
+> **Verify your region to continue**
+> To show you results near you, we need to confirm your location. Please click Allow on the next prompt.
+
+A second later the genuine browser prompt slides down. Because you were just told it is routine, you tap Allow, and that one tap hands over your exact coordinates. The same trick wears other costumes:
+
+> **Confirm you are human**
+> Quick location check to make sure you are a real visitor. Tap Allow to continue.
+
+Nothing was hacked. You consented, because you were primed to. The defence is simple and worth repeating: a location prompt is only ever worth granting to a site you trust and that genuinely needs it. A news article, a shared document or a "verify you are human" box does not.
+
+### Turning the trick into a lesson
+
+This is where the project earns its place. Rather than quietly logging a reader who falls for the prompt, precise mode is meant to be run the way security-awareness training works. Tools like [Hoxhunt](https://www.hoxhunt.com/) send harmless simulated phishing, and the moment someone takes the bait they see a short, friendly debrief explaining what just happened and how to spot it next time.
+
+The same idea fits here. A reader who taps Allow should be shown, on the spot, exactly what they gave away:
+
+> **This was a demonstration.**
+> You just shared your exact location with a document someone sent you. Here is what it saw: Zurich, Switzerland, at 47.3769, 8.5417, accurate to about 18 metres. In a real attack that would now belong to a stranger. A location prompt is only ever worth granting to a site you trust and that truly needs it.
+
+No shame, no trickery left running. Just the teachable moment. It turns an open into an understanding, which is the whole point of a Hack The Box exercise.
+
+<br>
+
 ## The dashboard
 
 The server comes with a live dashboard. Every time a tracked document is opened it appears here, with the time, approximate location, device and browser.
