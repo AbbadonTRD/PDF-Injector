@@ -9,6 +9,35 @@ My solution to a Hack The Box challenge about document tracking: can you tell wh
 
 <br>
 
+## The dashboard
+
+The server comes with a live dashboard. Every time a tracked document is opened it appears here, with the time, approximate location, device and browser.
+
+<img src=".github/assets/dashboard.webp" alt="The tracking dashboard, showing opens by document, location and device" width="100%">
+
+<br>
+
+## Quick start
+
+No flags to remember. Run the launcher and pick from the menu:
+
+```bash
+python pdf_tracker.py
+```
+
+It can start the server, open the dashboard, turn a PDF into a tracked copy, process a whole folder, or build a test PDF.
+
+Prefer the steps by hand?
+
+```bash
+python tracker.py                         # start the server, then open http://localhost:5000/
+python pdf_to_html_tracker.py report.pdf  # make report_tracked.html
+```
+
+Share the tracked HTML instead of the PDF, and watch the opens arrive on the dashboard.
+
+<br>
+
 ## Screenshots
 
 <img src=".github/assets/screens.webp" alt="The project in a code editor" width="100%">
@@ -19,11 +48,12 @@ My solution to a Hack The Box challenge about document tracking: can you tell wh
 
 | File | Job |
 | --- | --- |
-| <code>tracker.py</code> | A Flask logging server with a stats page and a health check |
-| <code>simple_pdf_tracker.py</code> | Builds a test PDF for the challenge |
+| <code>pdf_tracker.py</code> | A menu that runs everything below, no command line flags needed |
+| <code>tracker.py</code> | The Flask server, live dashboard, beacon and health check |
 | <code>pdf_to_html_tracker.py</code> | Converts a PDF to a trackable HTML version |
 | <code>batch_pdf_tracker.py</code> | Processes several files at once |
-| <code>PDF_Tracker_Interface.ipynb</code> | A Jupyter interface for running it without the command line |
+| <code>simple_pdf_tracker.py</code> | Builds a test PDF for the challenge |
+| <code>PDF_Tracker_Interface.ipynb</code> | A Jupyter interface for running it step by step |
 
 See `QUICK_START_GUIDE.md` and `PDF_TRACKING_GUIDE.md` for the full write-up.
 

@@ -30,6 +30,8 @@ config.ini
 *.log
 logs/
 logs.txt
+events.jsonl
+*.jsonl
 
 # SSL certificates
 *.pem
