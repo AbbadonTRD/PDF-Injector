@@ -56,14 +56,14 @@ Nothing was hacked. You consented, because you were primed to. The defence is si
 
 ### Turning the trick into a lesson
 
-This is where the project earns its place. Rather than quietly logging a reader who falls for the prompt, precise mode is meant to be run the way security-awareness training works. Tools like [Hoxhunt](https://www.hoxhunt.com/) send harmless simulated phishing, and the moment someone takes the bait they see a short, friendly debrief explaining what just happened and how to spot it next time.
+This is where the project earns its place. Rather than quietly logging a reader who falls for the prompt, precise mode works the way security-awareness training does. Tools like [Hoxhunt](https://www.hoxhunt.com/) send harmless simulated phishing, and the moment someone takes the bait they see a short, friendly debrief explaining what just happened and how to spot it next time.
 
-The same idea fits here. A reader who taps Allow should be shown, on the spot, exactly what they gave away:
+That is exactly what precise mode now does. A reader who taps Allow is shown, on the spot, exactly what they gave away:
 
 > **This was a demonstration.**
 > You just shared your exact location with a document someone sent you. Here is what it saw: Zurich, Switzerland, at 47.3769, 8.5417, accurate to about 18 metres. In a real attack that would now belong to a stranger. A location prompt is only ever worth granting to a site you trust and that truly needs it.
 
-No shame, no trickery left running. Just the teachable moment. It turns an open into an understanding, which is the whole point of a Hack The Box exercise.
+A reader who declines sees a shorter note instead, confirming they made the right call. No shame either way, and no trickery left running. Just the teachable moment. It turns an open into an understanding, which is the whole point of a Hack The Box exercise.
 
 <br>
 

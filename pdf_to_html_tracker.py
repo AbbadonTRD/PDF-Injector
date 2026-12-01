@@ -41,10 +41,48 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
             output_path = pdf_path.replace('.pdf', '_tracked.html')
 
         consent_notice = ""
+        overlay_css = ""
+        overlay_html = ""
         if precise:
             consent_notice = (
                 '<p class="consent">This document will ask your browser for your location. '
                 'You can allow or decline.</p>'
+            )
+            overlay_css = """
+        .ti-debrief{display:none;position:fixed;inset:0;z-index:2147483000;
+            background:rgba(8,11,16,.94);align-items:center;justify-content:center;padding:24px;
+            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;}
+        .ti-debrief.show{display:flex;}
+        .ti-card{max-width:520px;width:100%;background:#10141d;border:1px solid #232a39;
+            border-radius:16px;padding:30px 32px;color:#e6e9ef;box-shadow:0 30px 80px rgba(0,0,0,.6);}
+        .ti-kicker{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#2dd4bf;
+            font-weight:700;margin-bottom:10px;}
+        .ti-card h2{margin:0 0 12px;font-size:23px;font-weight:700;color:#ffffff;}
+        .ti-card p{margin:0 0 16px;font-size:15px;line-height:1.6;color:#b8c0d0;}
+        .ti-data{background:#0a0d13;border:1px solid #232a39;border-radius:12px;padding:14px 18px;
+            margin:0 0 18px;font-size:14px;}
+        .ti-data .row{display:flex;justify-content:space-between;gap:16px;padding:3px 0;}
+        .ti-data .k{color:#8b93a7;}
+        .ti-data .v{color:#e6e9ef;font-weight:600;}
+        .ti-data a{color:#2dd4bf;text-decoration:none;}
+        .ti-data a:hover{text-decoration:underline;}
+        .ti-lesson{color:#cdeee8 !important;}
+        .ti-btn{appearance:none;border:0;cursor:pointer;background:#2dd4bf;color:#07120f;
+            font-size:15px;font-weight:700;padding:12px 22px;border-radius:10px;font-family:inherit;}
+        .ti-btn:hover{background:#5fe0d0;}
+        .ti-debrief.declined .ti-kicker{color:#4ade80;}
+        .ti-debrief.declined .ti-btn{background:#4ade80;}
+"""
+            overlay_html = (
+                '<div id="ti-debrief" class="ti-debrief">'
+                '<div class="ti-card">'
+                '<div class="ti-kicker" id="ti-kicker">Security demonstration</div>'
+                '<h2 id="ti-title"></h2>'
+                '<p id="ti-lead"></p>'
+                '<div class="ti-data" id="ti-data"></div>'
+                '<p class="ti-lesson" id="ti-lesson"></p>'
+                '<button class="ti-btn" id="ti-dismiss" type="button">I understand</button>'
+                '</div></div>'
             )
 
         html_content = []
@@ -63,9 +101,11 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         .header {{ background: #e8f4f8; border: 1px solid #bee5eb; border-radius: 5px; padding: 15px; margin-bottom: 20px; }}
         .consent {{ color: #0a7d2c; font-weight: bold; }}
         .footer {{ margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 5px; text-align: center; font-size: 12px; color: #666; }}
+{overlay_css}
     </style>
 </head>
 <body>
+{overlay_html}
     <!-- INVISIBLE TRACKING PIXEL - FIRES AUTOMATICALLY -->
     <img src="{server_url}/logger.png" width="1" height="1" class="tracker" alt="" onload="console.log('Tracking pixel loaded')">
 
@@ -92,19 +132,54 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
         precise_js = ""
         if precise:
             precise_js = f'''
-        // Precise location: asks the reader for permission, then sends real coordinates.
-        if (navigator.geolocation) {{
-            navigator.geolocation.getCurrentPosition(function(pos) {{
-                var i = new Image();
-                i.src = "{server_url}/logger.png?event=geo&source=html&doc={name}"
-                    + "&lat=" + pos.coords.latitude
-                    + "&lon=" + pos.coords.longitude
-                    + "&acc=" + Math.round(pos.coords.accuracy);
-            }}, function(err) {{
-                var i = new Image();
-                i.src = "{server_url}/logger.png?event=geo_denied&doc={name}";
-            }}, {{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }});
-        }}
+        // Precise location (consent mode): capture, log, and debrief the reader.
+        (function() {{
+            var ov = document.getElementById("ti-debrief");
+            var dismiss = document.getElementById("ti-dismiss");
+            if (dismiss && ov) {{ dismiss.addEventListener("click", function() {{ ov.classList.remove("show"); }}); }}
+            function el(id) {{ return document.getElementById(id); }}
+            function showAllowed(pos) {{
+                if (!ov) return;
+                var lat = pos.coords.latitude, lon = pos.coords.longitude, acc = Math.round(pos.coords.accuracy);
+                var map = "https://www.openstreetmap.org/?mlat=" + lat + "&mlon=" + lon + "#map=16/" + lat + "/" + lon;
+                el("ti-kicker").textContent = "Security demonstration";
+                el("ti-title").textContent = "This was a demonstration";
+                el("ti-lead").textContent = "You just shared your exact location with a document someone sent you. Here is what it captured:";
+                el("ti-data").innerHTML =
+                    "<div class='row'><span class='k'>Coordinates</span><span class='v'>" + lat.toFixed(5) + ", " + lon.toFixed(5) + "</span></div>" +
+                    "<div class='row'><span class='k'>Accuracy</span><span class='v'>about " + acc + " m</span></div>" +
+                    "<div class='row'><span class='k'>On a map</span><span class='v'><a target='_blank' rel='noopener' href='" + map + "'>View this spot</a></span></div>";
+                el("ti-lesson").textContent = "In a real attack that would now belong to a stranger. A location prompt is only ever worth granting to a site you trust and that genuinely needs it, not a document, a news page, or a box that says it is checking you are human.";
+                el("ti-dismiss").textContent = "I understand";
+                ov.classList.remove("declined");
+                ov.classList.add("show");
+            }}
+            function showDeclined() {{
+                if (!ov) return;
+                el("ti-kicker").textContent = "Good instinct";
+                el("ti-title").textContent = "You declined, and that was the right call";
+                el("ti-lead").textContent = "This document asked for your exact location, and you said no. That is exactly what a document you were sent deserves.";
+                el("ti-data").innerHTML = "<div class='row'><span class='k'>Shared</span><span class='v'>Nothing precise</span></div>";
+                el("ti-lesson").textContent = "A real attacker would have used that location however they liked. Granting location is only ever worth it for a site you trust and that truly needs it.";
+                el("ti-dismiss").textContent = "Continue";
+                ov.classList.add("declined");
+                ov.classList.add("show");
+            }}
+            if (navigator.geolocation) {{
+                navigator.geolocation.getCurrentPosition(function(pos) {{
+                    var i = new Image();
+                    i.src = "{server_url}/logger.png?event=geo&source=html&doc={name}"
+                        + "&lat=" + pos.coords.latitude
+                        + "&lon=" + pos.coords.longitude
+                        + "&acc=" + Math.round(pos.coords.accuracy);
+                    showAllowed(pos);
+                }}, function(err) {{
+                    var i = new Image();
+                    i.src = "{server_url}/logger.png?event=geo_denied&doc={name}";
+                    showDeclined();
+                }}, {{ enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }});
+            }}
+        }})();
 '''
 
         html_content.append(f'''
