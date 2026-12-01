@@ -17,7 +17,24 @@ Normally, once you send a PDF, you have no idea whether the other person opened 
 
 You run the server, drop a PDF in to make a tracked copy, send that copy instead of the original, and watch the dashboard. Each time someone opens it, a new row appears.
 
-A couple of honest notes. The location is approximate, a city rather than a street, because it comes from the internet connection and not from GPS. And this was built for a Hack The Box challenge, so it is a tool for learning how document tracking works, not for tracking people without their knowledge.
+A couple of honest notes. By default the location is approximate, a city rather than a street, because it comes from the internet connection and not from GPS. And this was built for a Hack The Box challenge, so it is a tool for learning how document tracking works, not for tracking people without their knowledge.
+
+<br>
+
+## Two modes
+
+You can switch between two tracking modes, in the launcher menu or with a flag.
+
+**Invisible (default).** The hidden beacon only. The reader sees nothing, and the location is worked out from their internet address, so it is city-level, not a precise point.
+
+**Precise.** On top of the beacon, the tracked file asks the reader's browser for its exact location. The browser shows a permission prompt, and only if the reader allows it does the dashboard get a real GPS-level pin (shown as a green `GPS` tag that links to a map). If the reader declines, you still get the city-level location from their IP. This mode cannot be silent: browsers always show the prompt, by design, which is why precise tracking is opt-in for the reader and not a hidden feature.
+
+In the launcher, option 6 flips between the two. By hand, add `-p` to make a precise copy:
+
+```bash
+python pdf_to_html_tracker.py report.pdf -p    # precise (asks the reader)
+python pdf_to_html_tracker.py report.pdf       # invisible (IP only)
+```
 
 <br>
 

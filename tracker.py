@@ -142,7 +142,20 @@ def record_event(ip, user_agent, geo, meta):
         "lat": geo["latitude"] if geo else None,
         "lon": geo["longitude"] if geo else None,
         "isp": geo["isp"] if geo else "Unknown",
+        "precise": False,
+        "accuracy": None,
     }
+
+    # Precise browser geolocation (consent mode) overrides the IP-based coordinates.
+    try:
+        if meta.get("lat") not in (None, "") and meta.get("lon") not in (None, ""):
+            event["lat"] = float(meta["lat"])
+            event["lon"] = float(meta["lon"])
+            event["precise"] = True
+            if meta.get("acc") not in (None, ""):
+                event["accuracy"] = float(meta["acc"])
+    except (TypeError, ValueError):
+        pass
 
     with file_lock:
         try:
@@ -230,7 +243,7 @@ def pixel_logger():
     try:
         ip = get_client_ip()
         user_agent = request.headers.get("User-Agent", "Unknown")
-        meta = {k: request.args.get(k) for k in ("doc", "pdf", "event", "method", "source", "time")}
+        meta = {k: request.args.get(k) for k in ("doc", "pdf", "event", "method", "source", "time", "lat", "lon", "acc")}
         geo = get_geo_data(ip)
         event = record_event(ip, user_agent, geo, meta)
         logger.info("Beacon hit: %s | %s | %s", event["ip"], event["city"], event["doc"] or "(unnamed)")
@@ -321,6 +334,9 @@ DASHBOARD_HTML = """<!doctype html>
   .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;
         background:rgba(110,168,254,.12);color:var(--accent);border:1px solid rgba(110,168,254,.25)}
   .pill.close{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.25)}
+  .pill.gps{background:rgba(74,222,128,.14);color:var(--good);border-color:rgba(74,222,128,.3)}
+  .maplink{color:inherit;text-decoration:none}
+  .maplink:hover{text-decoration:underline}
   .muted{color:var(--muted)}
   .empty{padding:48px 18px;text-align:center;color:var(--muted)}
   .empty code{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--text)}
@@ -378,11 +394,20 @@ function row(e){
   var loc=[e.city,e.country].filter(function(x){return x && x!=="Unknown";}).join(", ")||"Unknown";
   var dev=[e.device,e.os,e.browser].filter(function(x){return x && x!=="Unknown";}).join(" · ")||"Unknown";
   var ev=(e.event||"open");
-  var cls=/close|hidden/.test(ev)?"pill close":"pill";
+  var label=ev==="geo"?"location":(ev==="geo_denied"?"declined":ev);
+  var cls="pill";
+  if(/close|hidden|denied/.test(ev)) cls="pill close";
+  if(ev==="geo") cls="pill gps";
+  var locHtml=esc(loc);
+  if(e.precise && e.lat!=null && e.lon!=null){
+    var acc=e.accuracy!=null?" ±"+Math.round(e.accuracy)+"m":"";
+    var u="https://www.openstreetmap.org/?mlat="+encodeURIComponent(e.lat)+"&mlon="+encodeURIComponent(e.lon)+"#map=16/"+encodeURIComponent(e.lat)+"/"+encodeURIComponent(e.lon);
+    locHtml="<a class='maplink' target='_blank' rel='noopener' href='"+u+"'>"+esc(loc)+" <span class='pill gps'>GPS"+acc+"</span></a>";
+  }
   return "<tr>"+
     "<td class='muted' title='"+esc(e.ts)+"'>"+ago(e.ts)+"</td>"+
-    "<td class='doc'>"+esc(e.doc||"(unnamed)")+" <span class='"+cls+"'>"+esc(ev)+"</span></td>"+
-    "<td>"+esc(loc)+"</td>"+
+    "<td class='doc'>"+esc(e.doc||"(unnamed)")+" <span class='"+cls+"'>"+esc(label)+"</span></td>"+
+    "<td>"+locHtml+"</td>"+
     "<td class='hide muted'>"+esc(e.ip||"")+"</td>"+
     "<td class='hide muted'>"+esc(dev)+"</td>"+
     "</tr>";

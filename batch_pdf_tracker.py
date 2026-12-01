@@ -6,7 +6,7 @@ import os
 import glob
 import argparse
 
-def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method="html"):
+def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method="html", precise=False):
     """
     Find all PDFs in folder and create tracked versions
     """
@@ -35,7 +35,7 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
             if method == "html":
                 # Convert to HTML (most reliable)
                 from pdf_to_html_tracker import pdf_to_tracked_html
-                result = pdf_to_tracked_html(pdf_file, server_url)
+                result = pdf_to_tracked_html(pdf_file, server_url, precise=precise)
                 if result:
                     print(f"Created HTML: {os.path.basename(result)}")
             
@@ -89,7 +89,7 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
             elif method == "both":
                 # Create both HTML and wrapper
                 from pdf_to_html_tracker import pdf_to_tracked_html
-                html_result = pdf_to_tracked_html(pdf_file, server_url)
+                html_result = pdf_to_tracked_html(pdf_file, server_url, precise=precise)
                 
                 wrapper_file = pdf_file.replace('.pdf', '_wrapper.html')
                 with open(wrapper_file, 'w', encoding='utf-8') as f:
@@ -130,16 +130,18 @@ def main():
     parser.add_argument("-s", "--server", default="http://localhost:5000", help="Tracker server URL")
     parser.add_argument("-m", "--method", choices=["html", "wrapper", "both"], default="html",
                        help="Tracking method: html (convert), wrapper (embed), both (default: html)")
-    
+    parser.add_argument("-p", "--precise", action="store_true",
+                       help="Also ask each reader's browser for its exact location (shows a permission prompt)")
+
     args = parser.parse_args()
-    
+
     # Validate folder
     if not os.path.exists(args.folder):
         print(f"Folder not found: {args.folder}")
         return
-    
+
     # Process PDFs
-    batch_track_pdfs(args.folder, args.server, args.method)
+    batch_track_pdfs(args.folder, args.server, args.method, precise=args.precise)
 
 if __name__ == "__main__":
     main()

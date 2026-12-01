@@ -23,6 +23,9 @@ DEFAULT_SERVER = "http://localhost:5000"
 # One background server process started from this menu (if any).
 _server = None
 
+# Tracking mode: False = invisible (IP only), True = precise (asks the reader).
+_precise = False
+
 
 def clear():
     os.system("cls" if os.name == "nt" else "clear")
@@ -39,7 +42,9 @@ def header(server_url):
     print("  Document tracking toolkit")
     rule("=")
     running = _server is not None and _server.poll() is None
+    mode = "precise (asks the reader)" if _precise else "invisible (IP only)"
     print(f"  Server : {server_url}   [{'running' if running else 'stopped'}]")
+    print(f"  Mode   : {mode}")
     rule()
 
 
@@ -102,7 +107,10 @@ def track_single(server_url):
     if not os.path.exists(path):
         print(f"  File not found: {path}")
         return pause()
-    run_script(["pdf_to_html_tracker.py", path, "-s", server_url])
+    cmd = ["pdf_to_html_tracker.py", path, "-s", server_url]
+    if _precise:
+        cmd.append("-p")
+    run_script(cmd)
     pause()
 
 
@@ -115,7 +123,10 @@ def track_folder(server_url):
     print("  Method:  1) HTML copy (recommended)   2) wrapper   3) both")
     choice = ask("  Pick [1]: ", "1")
     method = {"1": "html", "2": "wrapper", "3": "both"}.get(choice, "html")
-    run_script(["batch_pdf_tracker.py", "-f", folder, "-s", server_url, "-m", method])
+    cmd = ["batch_pdf_tracker.py", "-f", folder, "-s", server_url, "-m", method]
+    if _precise:
+        cmd.append("-p")
+    run_script(cmd)
     pause()
 
 
@@ -142,35 +153,50 @@ def pause():
         pass
 
 
+def toggle_mode():
+    global _precise
+    _precise = not _precise
+    if _precise:
+        print("\n  Tracking mode is now: precise.")
+        print("  New tracked files will ask each reader's browser for permission to")
+        print("  share their exact location. Readers who decline are still logged by IP.")
+    else:
+        print("\n  Tracking mode is now: invisible.")
+        print("  New tracked files use the hidden beacon only, locating readers roughly by IP.")
+    pause()
+
+
 def menu():
     server_url = DEFAULT_SERVER
-    actions = {
-        "1": ("Start the tracking server", start_server),
-        "2": ("Open the dashboard", open_dashboard),
-        "3": ("Track a single PDF", track_single),
-        "4": ("Track every PDF in a folder", track_folder),
-        "5": ("Create a test tracked PDF", make_test_pdf),
-        "6": ("Change the server URL", None),
-        "7": ("Quit", None),
-    }
     while True:
         header(server_url)
-        for key in sorted(actions):
-            print(f"   {key}   {actions[key][0]}")
+        mode_item = "Switch to invisible mode" if _precise else "Switch to precise mode (asks the reader)"
+        items = [
+            ("1", "Start the tracking server", lambda: start_server(server_url)),
+            ("2", "Open the dashboard", lambda: open_dashboard(server_url)),
+            ("3", "Track a single PDF", lambda: track_single(server_url)),
+            ("4", "Track every PDF in a folder", lambda: track_folder(server_url)),
+            ("5", "Create a test tracked PDF", lambda: make_test_pdf(server_url)),
+            ("6", mode_item, toggle_mode),
+            ("7", "Change the server URL", None),
+            ("8", "Quit", None),
+        ]
+        for key, label, _ in items:
+            print(f"   {key}   {label}")
         rule()
         choice = ask("  Choose an option: ")
 
-        if choice == "7":
+        if choice == "8":
             break
-        if choice == "6":
+        if choice == "7":
             server_url = change_server(server_url)
             continue
-        action = actions.get(choice)
-        if not action or action[1] is None:
+        match = next((it for it in items if it[0] == choice), None)
+        if match is None or match[2] is None:
             print("\n  Please pick a number from the list.")
             pause()
             continue
-        action[1](server_url)
+        match[2]()
 
     if _server is not None and _server.poll() is None:
         print("\n  The tracking server is still running in the background.")
