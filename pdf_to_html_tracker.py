@@ -94,7 +94,7 @@ def pdf_to_tracked_html(pdf_path, server_url="http://localhost:5000", output_pat
             <h1>{os.path.basename(pdf_path)} (Tracked Version)</h1>
             <p><strong>This document is being tracked when viewed.</strong></p>
             <p>Tracking endpoint: <code>{server_url}/logger.png</code></p>
-            <p>⏰ Loaded at: <span id="timestamp"></span></p>
+            <p>Loaded at: <span id="timestamp"></span></p>
         </div>
 ''')
         

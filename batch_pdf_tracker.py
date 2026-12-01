@@ -26,7 +26,7 @@ def batch_track_pdfs(folder_path=".", server_url="http://localhost:5000", method
     
     for pdf_file in pdf_files:
         if "_tracked" in pdf_file:  # Skip already processed files
-            print(f"⏭ Skipping (already processed): {os.path.basename(pdf_file)}")
+            print(f"Skipping (already processed): {os.path.basename(pdf_file)}")
             continue
             
         print(f"Processing: {os.path.basename(pdf_file)}")
