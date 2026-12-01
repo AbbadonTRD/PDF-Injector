@@ -21,6 +21,40 @@ A couple of honest notes. By default the location is approximate, a city rather 
 
 <br>
 
+## How the injection works
+
+The name is the giveaway: the tool injects a tracking beacon into a document. The catch is that you cannot reliably do that to a raw PDF. PDF readers sandbox or simply ignore the JavaScript and network requests a beacon needs, so a marker buried inside a `.pdf` usually never fires. So instead of fighting the format, the tool rebuilds the document as a web page.
+
+Here is what happens when you inject a file:
+
+1. **It reads the PDF.** The converter opens the file and pulls out its text, page by page (using PyMuPDF).
+2. **It rebuilds it as HTML.** That text is laid back out as a standalone HTML copy that reads like the original document.
+3. **It weaves in the beacon.** A 1x1 transparent image pointing at your server is dropped into the page, along with a few small event beacons: when the page opens, when the reader scrolls, how long they stay, and when they close the tab.
+4. **You send the copy.** You share the resulting `report_tracked.html` instead of the original PDF.
+5. **The reader opens it.** Their browser loads the page, the beacon fires, and your server records the open on the dashboard. In precise mode the page also makes the location ask and shows the debrief.
+
+So the "injection" is really a conversion: the beacon lives in an HTML page built around the document, not inside the PDF itself. That is why the tracked file arrives as an `.html` rather than a `.pdf`.
+
+There are three ways to do it, chosen with the batch tool's `-m` flag:
+
+| Method | What it does | When to use it |
+| --- | --- | --- |
+| <code>html</code> | Converts the PDF to an HTML copy with the beacon built in | Default. Most reliable, because it needs nothing but a browser |
+| <code>wrapper</code> | Keeps the original PDF and embeds it in an HTML page that carries the beacon | When the reader must see the exact original file |
+| <code>both</code> | Produces both of the above | When you want a choice per recipient |
+
+The end-to-end run is three steps: start the server, inject the PDF, send the tracked file.
+
+```bash
+python tracker.py                            # 1. start the server
+python pdf_to_html_tracker.py report.pdf     # 2. inject -> report_tracked.html
+# 3. send report_tracked.html, then watch the dashboard
+```
+
+As with everything here, only inject documents you own or are explicitly authorised to test.
+
+<br>
+
 ## Two modes
 
 You can switch between two tracking modes, in the launcher menu or with a flag.
