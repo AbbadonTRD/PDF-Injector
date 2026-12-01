@@ -263,7 +263,7 @@ def home():
 @app.route("/api/events", methods=["GET"])
 def api_events():
     events = load_events()
-    return jsonify({"summary": summarise(events), "events": events[:200]})
+    return jsonify({"summary": summarise(events), "events": events[:2000]})
 
 
 @app.route("/stats", methods=["GET"])
@@ -305,80 +305,133 @@ DASHBOARD_HTML = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PDF Injector — Tracking Dashboard</title>
 <style>
+  @import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
   :root{
-    --bg:#0b0e14; --panel:#11151f; --panel-2:#161b27; --line:#232a39;
-    --text:#e6e9ef; --muted:#8b93a7; --accent:#6ea8fe; --good:#4ade80; --warn:#fbbf24;
+    --bg:#0a0d13; --panel:#10141d; --panel-2:#161b27; --line:#232a39;
+    --text:#e6e9ef; --muted:#8b93a7; --accent:#2dd4bf; --accent-soft:rgba(45,212,191,.14);
+    --good:#4ade80; --warn:#fbbf24;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);
-       font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px;flex-wrap:wrap}
-  .brand{display:flex;align-items:center;gap:12px}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--good);box-shadow:0 0 0 4px rgba(74,222,128,.15)}
-  h1{font-size:19px;margin:0;font-weight:650;letter-spacing:.2px}
-  .sub{color:var(--muted);font-size:13px;margin-top:2px}
-  .status{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
-  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:26px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px}
-  .card .label{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
-  .card .value{font-size:30px;font-weight:680;margin-top:8px;letter-spacing:.5px}
-  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .panel h2{font-size:14px;margin:0;padding:16px 18px;border-bottom:1px solid var(--line);
-            color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:600}
-  table{width:100%;border-collapse:collapse}
-  th,td{text-align:left;padding:12px 16px;font-size:14px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.6px;background:var(--panel-2)}
-  tr:last-child td{border-bottom:none}
-  td.doc{color:var(--text)}
-  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;
-        background:rgba(110,168,254,.12);color:var(--accent);border:1px solid rgba(110,168,254,.25)}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);overflow:hidden;
+       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .app{display:flex;flex-direction:column;height:100vh}
+  .topbar{display:flex;align-items:center;gap:16px;padding:0 18px;height:56px;flex:0 0 auto;z-index:600;
+          background:var(--panel);border-bottom:1px solid var(--line)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:650}
+  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .brand .name{font-size:15px;letter-spacing:.2px}
+  .seg{display:flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;
+              padding:5px 12px;border-radius:7px;cursor:pointer;line-height:1}
+  .seg button.on{background:var(--accent-soft);color:var(--accent)}
+  .spacer{flex:1}
+  .counts{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:13px}
+  .counts b{color:var(--text);font-weight:650}
+  .live{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px}
+  .live .dot{width:7px;height:7px;border-radius:50%;background:var(--good)}
+  .live.off .dot{background:var(--warn)}
+  .body{display:flex;flex:1;min-height:0;position:relative}
+  #map{flex:1;min-width:0;background:#0a0d13}
+  .side{width:340px;flex:0 0 340px;background:var(--panel);border-left:1px solid var(--line);
+        display:flex;flex-direction:column;min-height:0}
+  .side .head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px}
+  .side .head .title{font-size:12px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:650}
+  .tabs{display:flex;gap:4px}
+  .tabs button{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;
+               padding:4px 9px;border-radius:7px;cursor:pointer}
+  .tabs button.on{background:var(--panel-2);color:var(--text)}
+  .list{overflow-y:auto;flex:1;padding:4px 10px 14px}
+  .loc{display:flex;align-items:center;gap:12px;padding:10px;border-radius:10px;cursor:pointer}
+  .loc:hover{background:var(--panel-2)}
+  .loc .rank{width:20px;text-align:center;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+  .loc .meta{flex:1;min-width:0}
+  .loc .nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loc .sub{color:var(--muted);font-size:12px;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .loc .cnt{color:var(--text);font-weight:650;font-variant-numeric:tabular-nums}
+  .loc .gps{display:inline-block;margin-left:6px;font-size:10px;letter-spacing:.4px;color:var(--good);
+            border:1px solid rgba(74,222,128,.3);background:rgba(74,222,128,.12);border-radius:999px;padding:0 6px}
+  .loc.nopos{cursor:default}
+  .loc.nopos:hover{background:none}
+  .act{padding:11px 10px;border-radius:10px}
+  .act:hover{background:var(--panel-2)}
+  .act .ln{display:flex;justify-content:space-between;gap:8px}
+  .act .doc{font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .act .t{color:var(--muted);font-size:12px;flex:0 0 auto}
+  .act .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;margin-left:6px;
+        background:var(--accent-soft);color:var(--accent);border:1px solid rgba(45,212,191,.25)}
   .pill.close{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.25)}
   .pill.gps{background:rgba(74,222,128,.14);color:var(--good);border-color:rgba(74,222,128,.3)}
-  .maplink{color:inherit;text-decoration:none}
-  .maplink:hover{text-decoration:underline}
-  .muted{color:var(--muted)}
-  .empty{padding:48px 18px;text-align:center;color:var(--muted)}
+  .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:450;pointer-events:none}
+  .empty .box{background:rgba(16,20,29,.92);border:1px solid var(--line);border-radius:14px;pointer-events:auto;
+              padding:22px 26px;max-width:420px;text-align:center;color:var(--muted);font-size:13px}
   .empty code{background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:2px 7px;color:var(--text)}
-  footer{margin-top:22px;color:var(--muted);font-size:12px;text-align:center}
-  @media(max-width:720px){.cards{grid-template-columns:repeat(2,1fr)}
-    th.hide,td.hide{display:none}}
+  .maplink{color:var(--accent);text-decoration:none}
+  .maplink:hover{text-decoration:underline}
+  .leaflet-container{background:#0a0d13;font-family:inherit}
+  .leaflet-popup-content-wrapper,.leaflet-popup-tip{background:var(--panel);color:var(--text);
+        border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .leaflet-popup-content{margin:12px 14px;font-size:13px;line-height:1.55}
+  .leaflet-container a.leaflet-popup-close-button{color:var(--muted)}
+  .leaflet-control-zoom a{background:var(--panel);color:var(--text);border-color:var(--line)}
+  .leaflet-control-zoom a:hover{background:var(--panel-2)}
+  .leaflet-control-attribution{background:rgba(10,13,19,.7)!important;color:var(--muted)!important}
+  .leaflet-control-attribution a{color:var(--muted)!important}
+  .city-label{background:none;border:0;box-shadow:none;color:#cdeee8;font-weight:650;font-size:12px;
+              text-shadow:0 1px 4px rgba(0,0,0,.95);letter-spacing:.3px}
+  @media(max-width:860px){.side{width:280px;flex-basis:280px}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <span class="dot"></span>
-      <div>
-        <h1>PDF Injector</h1>
-        <div class="sub">Document tracking dashboard</div>
-      </div>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span><span class="name">PDF Injector</span></div>
+    <div class="seg" id="range">
+      <button data-d="7">7d</button>
+      <button data-d="30" class="on">30d</button>
+      <button data-d="365">1y</button>
+      <button data-d="0">All</button>
     </div>
-    <div class="status"><span id="live">Live</span> · updated <span id="updated">just now</span></div>
-  </header>
-
-  <div class="cards">
-    <div class="card"><div class="label">Total opens</div><div class="value" id="c-opens">0</div></div>
-    <div class="card"><div class="label">Unique visitors</div><div class="value" id="c-visitors">0</div></div>
-    <div class="card"><div class="label">Countries</div><div class="value" id="c-countries">0</div></div>
-    <div class="card"><div class="label">Documents</div><div class="value" id="c-docs">0</div></div>
-  </div>
-
-  <div class="panel">
-    <h2>Recent activity</h2>
-    <div id="table-host">
-      <div class="empty" id="empty">
-        No opens yet. Start the server, create a tracked file with
-        <code>pdf_to_html_tracker.py</code>, and share it — hits appear here.
-      </div>
+    <div class="seg" id="mode">
+      <button data-m="circles" class="on">Circles</button>
+      <button data-m="heat">Heatmap</button>
     </div>
+    <div class="spacer"></div>
+    <div class="counts">
+      <span><b id="c-opens">0</b> opens</span>
+      <span><b id="c-locs">0</b> locations</span>
+    </div>
+    <div class="live" id="live"><span class="dot"></span><span id="live-t">Live</span></div>
   </div>
-
-  <footer>PDF Injector · for authorised security research only</footer>
+  <div class="body">
+    <div id="map"></div>
+    <div class="empty" id="empty">
+      <div class="box">No opens in this range yet. Start the server, make a tracked file with
+      <code>pdf_to_html_tracker.py</code>, and share it. Opens appear here on the map.</div>
+    </div>
+    <aside class="side">
+      <div class="head">
+        <span class="title" id="side-title">Locations</span>
+        <div class="tabs" id="tabs">
+          <button data-t="locations" class="on">Locations</button>
+          <button data-t="activity">Activity</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+  </div>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
 <script>
+var state={days:30, mode:"circles", tab:"locations"};
+var data={summary:{}, events:[]};
+var map, layer, heat, firstFit=true;
+
+function esc(v){return (v==null?"":String(v)).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function ago(iso){
   if(!iso) return "never";
   var s=Math.floor((Date.now()-new Date(iso).getTime())/1000);
@@ -388,52 +441,187 @@ function ago(iso){
   if(s<86400) return Math.floor(s/3600)+"h ago";
   return Math.floor(s/86400)+"d ago";
 }
-function esc(v){return (v==null?"":String(v)).replace(/[&<>"]/g,function(c){
-  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
-function row(e){
-  var loc=[e.city,e.country].filter(function(x){return x && x!=="Unknown";}).join(", ")||"Unknown";
-  var dev=[e.device,e.os,e.browser].filter(function(x){return x && x!=="Unknown";}).join(" · ")||"Unknown";
-  var ev=(e.event||"open");
-  var label=ev==="geo"?"location":(ev==="geo_denied"?"declined":ev);
-  var cls="pill";
-  if(/close|hidden|denied/.test(ev)) cls="pill close";
-  if(ev==="geo") cls="pill gps";
-  var locHtml=esc(loc);
-  if(e.precise && e.lat!=null && e.lon!=null){
-    var acc=e.accuracy!=null?" ±"+Math.round(e.accuracy)+"m":"";
-    var u="https://www.openstreetmap.org/?mlat="+encodeURIComponent(e.lat)+"&mlon="+encodeURIComponent(e.lon)+"#map=16/"+encodeURIComponent(e.lat)+"/"+encodeURIComponent(e.lon);
-    locHtml="<a class='maplink' target='_blank' rel='noopener' href='"+u+"'>"+esc(loc)+" <span class='pill gps'>GPS"+acc+"</span></a>";
+function validPt(e){
+  if(e.lat==null||e.lon==null) return false;
+  var la=+e.lat, lo=+e.lon;
+  if(isNaN(la)||isNaN(lo)) return false;
+  if(la<-90||la>90||lo<-180||lo>180) return false;
+  if(Math.abs(la)<0.01 && Math.abs(lo)<0.01) return false;
+  return true;
+}
+function inRange(e){
+  if(!state.days) return true;
+  var t=new Date(e.ts).getTime();
+  if(isNaN(t)) return true;
+  return (Date.now()-t) <= state.days*86400000;
+}
+function filtered(){return (data.events||[]).filter(inRange);}
+
+function aggregate(evs){
+  var groups={}, order=[], nopos={count:0};
+  for(var i=0;i<evs.length;i++){
+    var e=evs[i];
+    if(!validPt(e)){ nopos.count++; continue; }
+    var city=(e.city && e.city!=="Unknown")?e.city:null;
+    var key=city?(city+"|"+(e.country||"")):("@"+(+e.lat).toFixed(2)+","+(+e.lon).toFixed(2));
+    var g=groups[key];
+    if(!g){
+      g={name:city||"Unknown area",
+         region:(e.region && e.region!=="Unknown")?e.region:"",
+         country:(e.country && e.country!=="Unknown")?e.country:"",
+         count:0, precise:0, sumLat:0, sumLon:0, pts:[]};
+      groups[key]=g; order.push(key);
+    }
+    g.count++; g.sumLat+=(+e.lat); g.sumLon+=(+e.lon);
+    if(e.precise){ g.precise++; g.pts.push([+e.lat,+e.lon,e.accuracy,e.doc]); }
   }
-  return "<tr>"+
-    "<td class='muted' title='"+esc(e.ts)+"'>"+ago(e.ts)+"</td>"+
-    "<td class='doc'>"+esc(e.doc||"(unnamed)")+" <span class='"+cls+"'>"+esc(label)+"</span></td>"+
-    "<td>"+locHtml+"</td>"+
-    "<td class='hide muted'>"+esc(e.ip||"")+"</td>"+
-    "<td class='hide muted'>"+esc(dev)+"</td>"+
-    "</tr>";
+  var arr=order.map(function(k){var g=groups[k]; g.lat=g.sumLat/g.count; g.lon=g.sumLon/g.count; return g;});
+  arr.sort(function(a,b){return b.count-a.count;});
+  return {groups:arr, nopos:nopos};
 }
-function render(data){
-  var s=data.summary||{};
-  document.getElementById("c-opens").textContent=s.total_opens||0;
-  document.getElementById("c-visitors").textContent=s.unique_visitors||0;
-  document.getElementById("c-countries").textContent=s.countries||0;
-  document.getElementById("c-docs").textContent=s.documents||0;
-  document.getElementById("updated").textContent="just now";
-  var host=document.getElementById("table-host");
-  var ev=data.events||[];
-  if(!ev.length){return;}
-  var html="<table><thead><tr><th>When</th><th>Document</th><th>Location</th>"+
-           "<th class='hide'>IP</th><th class='hide'>Device</th></tr></thead><tbody>";
-  for(var i=0;i<ev.length;i++){html+=row(ev[i]);}
-  html+="</tbody></table>";
-  host.innerHTML=html;
+
+function radiusFor(count){ return Math.min(9+Math.sqrt(count)*6, 46); }
+
+function drawMap(agg){
+  layer.clearLayers();
+  if(heat){ map.removeLayer(heat); heat=null; }
+  var allPts=[];
+  if(state.mode==="heat"){
+    var hp=[];
+    agg.groups.forEach(function(g){ hp.push([g.lat,g.lon,Math.min(1,0.35+g.count/20)]); allPts.push([g.lat,g.lon]); });
+    if(hp.length && L.heatLayer){
+      heat=L.heatLayer(hp,{radius:28,blur:20,maxZoom:12,minOpacity:.35,
+        gradient:{0.0:"#0f766e",0.5:"#2dd4bf",1.0:"#99f6e4"}}).addTo(map);
+    }
+  }else{
+    var maxCount=agg.groups.length?agg.groups[0].count:1;
+    agg.groups.forEach(function(g){
+      allPts.push([g.lat,g.lon]);
+      var c=L.circleMarker([g.lat,g.lon],{radius:radiusFor(g.count),color:"#2dd4bf",weight:1.5,
+        opacity:.9,fillColor:"#2dd4bf",fillOpacity:.22});
+      var sub=[g.region,g.country].filter(Boolean).join(", ");
+      var pop="<b>"+esc(g.name)+"</b>"+(sub?"<br><span style='color:#8b93a7'>"+esc(sub)+"</span>":"")+
+              "<br>"+g.count+" open"+(g.count===1?"":"s");
+      if(g.precise){ pop+="<br><span style='color:#4ade80'>"+g.precise+" precise (GPS)</span>"; }
+      c.bindPopup(pop);
+      c.on("click",(function(gg){return function(){ map.flyTo([gg.lat,gg.lon],Math.max(map.getZoom(),11),{duration:.6}); };})(g));
+      c.addTo(layer);
+      if(g.count>=Math.max(2,maxCount*0.25)){
+        c.bindTooltip(esc(g.name),{permanent:true,direction:"center",className:"city-label"});
+      }
+      g.pts.forEach(function(p){
+        var pin=L.circleMarker([p[0],p[1]],{radius:5,color:"#4ade80",weight:2,fillColor:"#0a0d13",fillOpacity:1});
+        var acc=(p[2]!=null)?" ±"+Math.round(p[2])+"m":"";
+        var u="https://www.openstreetmap.org/?mlat="+p[0]+"&mlon="+p[1]+"#map=16/"+p[0]+"/"+p[1];
+        pin.bindPopup("<b>Precise fix</b>"+acc+(p[3]?"<br><span style='color:#8b93a7'>"+esc(p[3])+"</span>":"")+
+          "<br><a class='maplink' target='_blank' rel='noopener' href='"+u+"'>Open in map</a>");
+        pin.addTo(layer);
+      });
+    });
+  }
+  if(firstFit && allPts.length){
+    try{ map.fitBounds(allPts,{padding:[60,60],maxZoom:11}); }catch(err){}
+    firstFit=false;
+  }
 }
-function tick(){
-  fetch("/api/events").then(function(r){return r.json();}).then(render).catch(function(){
-    document.getElementById("live").textContent="Offline";
+
+function drawSide(agg){
+  var list=document.getElementById("list");
+  var title=document.getElementById("side-title");
+  if(state.tab==="activity"){
+    title.textContent="Activity";
+    var evs=filtered();
+    if(!evs.length){ list.innerHTML="<div style='padding:24px 10px;color:#8b93a7;font-size:13px'>No activity in this range.</div>"; return; }
+    var h="";
+    for(var i=0;i<Math.min(evs.length,120);i++){
+      var e=evs[i];
+      var loc=[e.city,e.country].filter(function(x){return x && x!=="Unknown";}).join(", ")||"Local Network";
+      var dev=[e.device,e.os,e.browser].filter(function(x){return x && x!=="Unknown";}).join(" · ")||"Unknown device";
+      var ev=e.event||"open";
+      var label=ev==="geo"?"location":(ev==="geo_denied"?"declined":ev);
+      var cls="pill"; if(/close|hidden|denied/.test(ev)) cls="pill close"; if(ev==="geo") cls="pill gps";
+      h+="<div class='act'><div class='ln'><span class='doc'>"+esc(e.doc||"(unnamed)")+
+         "<span class='"+cls+"'>"+esc(label)+"</span></span><span class='t'>"+ago(e.ts)+"</span></div>"+
+         "<div class='sub'>"+esc(loc)+" · "+esc(dev)+"</div></div>";
+    }
+    list.innerHTML=h;
+    return;
+  }
+  title.textContent="Locations";
+  if(!agg.groups.length && !agg.nopos.count){
+    list.innerHTML="<div style='padding:24px 10px;color:#8b93a7;font-size:13px'>No locations yet.</div>";
+    return;
+  }
+  var html="";
+  agg.groups.forEach(function(g,i){
+    var sub=[g.region,g.country].filter(Boolean).join(", ")||"Unknown";
+    var gps=g.precise?"<span class='gps'>GPS</span>":"";
+    html+="<div class='loc' data-lat='"+g.lat+"' data-lon='"+g.lon+"'>"+
+      "<span class='rank'>"+(i+1)+"</span>"+
+      "<span class='meta'><span class='nm'>"+esc(g.name)+gps+"</span>"+
+      "<span class='sub'>"+esc(sub)+"</span></span>"+
+      "<span class='cnt'>"+g.count+"</span></div>";
+  });
+  if(agg.nopos.count){
+    html+="<div class='loc nopos'>"+
+      "<span class='rank'>&middot;</span>"+
+      "<span class='meta'><span class='nm'>Local Network</span>"+
+      "<span class='sub'>No map position</span></span>"+
+      "<span class='cnt'>"+agg.nopos.count+"</span></div>";
+  }
+  list.innerHTML=html;
+  Array.prototype.forEach.call(list.querySelectorAll(".loc[data-lat]"),function(el){
+    el.addEventListener("click",function(){
+      var la=+el.getAttribute("data-lat"), lo=+el.getAttribute("data-lon");
+      map.flyTo([la,lo],Math.max(map.getZoom(),11),{duration:.6});
+    });
   });
 }
-tick();
+
+function render(){
+  var evs=filtered();
+  var agg=aggregate(evs);
+  document.getElementById("c-opens").textContent=evs.length;
+  document.getElementById("c-locs").textContent=agg.groups.length+(agg.nopos.count?1:0);
+  document.getElementById("empty").style.display=evs.length?"none":"flex";
+  drawMap(agg);
+  drawSide(agg);
+}
+
+function initMap(){
+  map=L.map("map",{zoomControl:true,attributionControl:true,worldCopyJump:true}).setView([47.37,8.54],7);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",{
+    maxZoom:16, attribution:"Tiles &copy; Esri"}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  setTimeout(function(){ map.invalidateSize(); },200);
+}
+
+function segWire(id,set){
+  document.getElementById(id).addEventListener("click",function(ev){
+    var b=ev.target.closest("button"); if(!b) return;
+    Array.prototype.forEach.call(this.children,function(c){c.classList.remove("on");});
+    b.classList.add("on"); set(b); render();
+  });
+}
+function wire(){
+  segWire("range",function(b){ state.days=+b.getAttribute("data-d"); firstFit=true; });
+  segWire("mode",function(b){ state.mode=b.getAttribute("data-m"); });
+  segWire("tabs",function(b){ state.tab=b.getAttribute("data-t"); });
+}
+
+function tick(){
+  fetch("/api/events").then(function(r){return r.json();}).then(function(d){
+    data=d;
+    document.getElementById("live").classList.remove("off");
+    document.getElementById("live-t").textContent="Live";
+    render();
+  }).catch(function(){
+    document.getElementById("live").classList.add("off");
+    document.getElementById("live-t").textContent="Offline";
+  });
+}
+
+initMap(); wire(); tick();
 setInterval(tick,5000);
 </script>
 </body>
